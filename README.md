@@ -33,31 +33,37 @@ Tauri **3.0.0-alpha.6** の独立 app（`tauri-runtime-wry`、OS の WebView）�
 | `src/local-store.js` | この端末内の record store。domain が使う `read` / `write` を localStorage で実装 |
 | `src/app-def.js` | 画面の操作と domain 関数・collection の対応 |
 | `src/ui/` | 依存なしの UI。DOM はテキストノードだけで組み、HTML 文字列を使いません（CSP `style-src 'self'`） |
-| `vendor/` | kotoba-lang/kotoba の `kotoba-client-runtime.js` / consent CSS と `PINS.json`。`scripts/build.mjs` が digest のずれで失敗します |
+| `osdk/` | Palantir Foundry OSDK (`@osdk/maker@0.94.0`, `@osdk/generator@2.95.0`, `@osdk/client@2.95.0`)。`ri.ontology.main.ontology.cloud-itonami-kiyome-v1`（1 Interface / 6 ObjectTypes / 5 LinkTypes / 5 ActionTypes / Charter Gates `KY1`–`KY7`、Green-Cross `ADR-2608130100`・Credential Cards `ADR-0093` 準拠） |
+| `scripts/` | Typed Node 24 `.mts` スクリプト（`build.mts`, `hygiene.mts`, `android-apk.mts`） |
+| `vendor/` | kotoba-lang/kotoba の `kotoba-client-runtime.js` / consent CSS と `PINS.json`。`scripts/build.mts` および `scripts/hygiene.mts` が digest のずれで失敗します |
 | `src-tauri/` | Tauri v3 host。read-only command は `awai_host_info` の 1 つだけ。filesystem・network・shell・installer 権限なし |
 | `appview/` | 旧 appview（Svelte / cljs UI）。この app のビルド・テストでは使いません |
 | `bpmn/` | BPMN 定義（参照用） |
 
-## コマンド
+## コマンド（Node 24 + `pnpm@10.17.1`）
 
-```sh
-npm ci
-npm test              # build してから domain と local-only のテスト（kiyome.test.ts, local-only.test.mjs）
-npm run build         # dist/ と SHA-256 の release.json
-npm run build:desktop # native desktop 実行ファイル（bundle・署名なし）
+```text
+pnpm install --frozen-lockfile
+pnpm run check          # hygiene → build → osdk:verify-sdk → typecheck → osdk:validate → osdk:test → test
+pnpm test               # build してから domain・host-info・local-only のテスト（kiyome.test.ts, host-info.test.mts, local-only.test.mts）
+pnpm run build          # dist/ と SHA-256 の release.json
+pnpm run osdk:validate  # OSDK ontology + KY1–KY7 charter gate validation
+pnpm run osdk:test      # OSDK runtime, two-phase action, & domain parity tests
+pnpm run build:desktop  # native desktop 実行ファイル（bundle・署名なし）
+pnpm run build:android  # Android debug APK（scripts/android-apk.mts）
 ```
 
-## 状態と制限（AWAI-3079, 2026-11-17）
+## 状態と制限（AWAI-3079, AWAI-4352）
 
 - 旧構成（Cloudflare Worker の XRPC dispatcher / adapter、`wrangler.jsonc`、`@etzhayyim/sdk`）は削除しました。履歴は git にあります。
-- 検証済み: `npm test`、`npm run build`、`cargo check`（Tauri 3.0.0-alpha.6）。
+- 検証済み: `pnpm run check`（hygiene・static build・OSDK deterministic SDK verify・typecheck・OSDK validate/test・domain/host-info/local-only test）、`cargo check`（Tauri 3.0.0-alpha.6）。
 - 未検証: native window の起動、`tauri build`、Android、署名、配布。アイコンは app-soshiki の仮アイコンです。
 
 ## Android（Itonami Store）
 
 AWAI-3502 で Android 版を加えました。Store の ID は `network.itonami.kiyome` です。
 
-- `npm run build:android`（`scripts/android-apk.sh`）が、`tauri android build --debug --apk --target aarch64` で APK を作り、SHA-256 を表示します。Android SDK・NDK 27・JDK 21・Rust の `aarch64-linux-android` が要ります。
+- `pnpm run build:android`（`scripts/android-apk.mts`）が、`tauri android build --debug --apk --target aarch64` で APK を作り、SHA-256 を表示します。Android SDK・NDK 27・JDK 21・Rust の `aarch64-linux-android` が要ります。
 - 出力は `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk`（約 20 MB、手元の Android debug 鍵で署名）です。
 - manifest に `INTERNET` 権限はありません。OS が app の通信をすべて止めます。
 - ネイティブライブラリは 16 KB 境界にそろえ（Android 15 以降の 16 KB ページ）、debug 情報を除いています。画面はシステムバーと切り欠きを避け、明暗の配色に合わせます。
