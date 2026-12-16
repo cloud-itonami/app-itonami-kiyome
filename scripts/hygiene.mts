@@ -21,7 +21,7 @@ const FORBIDDEN_LOCKFILES = new Set([
 const REQUIRED_FILES = [
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
-  ".github/workflows/verify.yml",
+  ".awai/ci.json",
   "osdk/ontology.json",
   "osdk/ontology-metadata.json",
   "osdk/sdk-manifest.json",
