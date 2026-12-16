@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ComplianceStatusSnapshot } from './ComplianceStatusSnapshot.js';
 import type { KiyomeGateReceipt } from './KiyomeGateReceipt.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,33 +17,43 @@ import type {
 
 export namespace KiyomeCharterGate {
   export type PropertyKeys =
-    | 'adrReference'
+    | 'canonicalTargetId'
+    | 'checkedAt'
+    | 'createdAt'
     | 'egressPermitted'
-    | 'evaluatedAt'
+    | 'entityId'
     | 'executionMode'
-    | 'executionPlane'
-    | 'failureReason'
-    | 'gateCode'
-    | 'gateId'
-    | 'gateTitle'
+    | 'gateVerdict'
     | 'governanceStatus'
-    | 'invariantSummary'
-    | 'snapshotId'
-    | 'validationDigest'
-    | 'verdict';
+    | 'isBlocking'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly complianceSnapshot: $SingleLinkAccessor<ComplianceStatusSnapshot>;
-    readonly gateReceipts: KiyomeGateReceipt.ObjectSet;
+    readonly receipts: KiyomeGateReceipt.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdrReference'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly adrReference: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckedAt'
+     */
+    readonly checkedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -54,9 +63,9 @@ export namespace KiyomeCharterGate {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluatedAt'
+     *   display name: 'EntityId'
      */
-    readonly evaluatedAt: $PropType['timestamp'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -66,33 +75,9 @@ export namespace KiyomeCharterGate {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionPlane'
+     *   display name: 'GateVerdict'
      */
-    readonly executionPlane: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FailureReason'
-     */
-    readonly failureReason: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GateCode'
-     */
-    readonly gateCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GateId'
-     */
-    readonly gateId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'GateTitle'
-     */
-    readonly gateTitle: $PropType['string'] | undefined;
+    readonly gateVerdict: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,27 +87,33 @@ export namespace KiyomeCharterGate {
     /**
      *   property status: active
      *
-     *   display name: 'InvariantSummary'
+     *   display name: 'IsBlocking'
      */
-    readonly invariantSummary: $PropType['string'] | undefined;
+    readonly isBlocking: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly snapshotId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Verdict'
-     */
-    readonly verdict: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,16 +135,16 @@ export interface KiyomeCharterGate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KiyomeCharterGate';
-  primaryKeyApiName: 'gateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KiyomeCharterGate.ObjectSet;
     props: KiyomeCharterGate.Props;
     linksType: KiyomeCharterGate.Links;
     strictProps: KiyomeCharterGate.StrictProps;
-    requiredProps: 'gateId';
+    requiredProps: 'entityId';
     apiName: 'KiyomeCharterGate';
-    description: 'Fail-closed Kiyome charter gate (KY1-KY7) enforcing clearance validation, separation of duties & immutable audit logs, purification bounds, deterministic domain parity, ADR-2608130100 Green-Cross, ADR-0093 Credential Cards, and control-plane hygiene.';
+    description: 'A governance gate that validates whether an artifact conforms to the Kiyome charter before execution.';
     displayName: 'Kiyome Charter Gate';
     icon: {
       type: 'blueprint';
@@ -162,25 +153,36 @@ export interface KiyomeCharterGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      KiyomeGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      KiyomeGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      complianceSnapshot: $ObjectMetadata.Link<ComplianceStatusSnapshot, false>;
-      gateReceipts: $ObjectMetadata.Link<KiyomeGateReceipt, true>;
+      receipts: $ObjectMetadata.Link<KiyomeGateReceipt, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'gateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AdrReference'
+       *   display name: 'CanonicalTargetId'
        */
-      adrReference: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckedAt'
+       */
+      checkedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +192,9 @@ export interface KiyomeCharterGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluatedAt'
+       *   display name: 'EntityId'
        */
-      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,33 +204,9 @@ export interface KiyomeCharterGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionPlane'
+       *   display name: 'GateVerdict'
        */
-      executionPlane: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FailureReason'
-       */
-      failureReason: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GateCode'
-       */
-      gateCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GateId'
-       */
-      gateId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GateTitle'
-       */
-      gateTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      gateVerdict: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -238,31 +216,37 @@ export interface KiyomeCharterGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InvariantSummary'
+       *   display name: 'IsBlocking'
        */
-      invariantSummary: $PropertyDef<'string', 'nullable', 'single'>;
+      isBlocking: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotId'
+       *   display name: 'OntologyVerificationState'
        */
-      snapshotId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Verdict'
-       */
-      verdict: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KiyomeCharterGate';
     status: 'ACTIVE';
-    titleProperty: 'gateCode';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -272,7 +256,7 @@ export const KiyomeCharterGate = {
   type: 'object',
   apiName: 'KiyomeCharterGate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'gateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KiyomeCharterGate',

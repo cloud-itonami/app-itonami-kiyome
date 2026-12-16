@@ -1,20 +1,13 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
-import {
-  AUDIT_ACTIONS,
-  CLEARANCE_CATEGORIES,
-  CLEARANCE_STATUSES,
-  EXECUTION_MODES,
-  EXECUTION_PLANES,
-  GATE_VERDICTS,
-  GOVERNANCE_STATUSES,
-  KIYOME_CHARTER_GATES,
-} from "./constants.mts";
 
 const str = () => ({ type: "string" as const });
 const int = () => ({ type: "integer" as const });
@@ -30,479 +23,538 @@ const oneOf = (values: readonly string[]) => ({
   })),
 });
 
-const requiredStr = () => ({ customParameterType: "string" as const, required: true });
-const requiredInt = () => ({ customParameterType: "integer" as const, required: true });
-const requiredDbl = () => ({ customParameterType: "double" as const, required: true });
-const requiredBool = () => ({ customParameterType: "boolean" as const, required: true });
-const requiredTs = () => ({ customParameterType: "timestamp" as const, required: true });
-const requiredChoice = (values: readonly string[]) => ({
+const reqStr = () => ({ customParameterType: "string" as const, required: true });
+const reqInt = () => ({ customParameterType: "integer" as const, required: true });
+const reqDbl = () => ({ customParameterType: "double" as const, required: true });
+const reqBool = () => ({ customParameterType: "boolean" as const, required: true });
+const reqTs = () => ({ customParameterType: "timestamp" as const, required: true });
+const reqChoice = (values: readonly string[]) => ({
   customParameterType: "string" as const,
   required: true,
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description:
-    "Canonical SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description:
-    "Palantir OSDK governed execution mode (VALIDATE_ONLY or VALIDATE_AND_EXECUTE).",
+  packageName: "gov",
+  typeHint: "string",
 });
-
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description:
-    "Green-Cross ADR-2608130100 egress flag; defaults to false (fail-closed, zero network egress).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance status.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-// 1 Interface: KiyomeGovernedArtifact
-export const kiyomeGovernedArtifact = defineInterface({
-  apiName: "KiyomeGovernedArtifact",
-  displayName: "Kiyome Governed Artifact",
-  description:
-    "Common interface for cloud-itonami/app-itonami-kiyome (Kiyome Compliance Clearing) objects governed under charter gates KY1-KY7, Green-Cross (ADR-2608130100), and Credential Cards (ADR-0093).",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: kiyomeGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-// 1/6: ComplianceClearance (cloud.itonami.apps.kiyome.clearance)
-export const complianceClearance = defineObject({
+export const objComplianceClearance = defineObject({
   apiName: "ComplianceClearance",
   displayName: "Compliance Clearance",
   pluralDisplayName: "Compliance Clearances",
-  description:
-    "Compliance clearance request (cloud.itonami.apps.kiyome.clearance) transitioning from pending to approved, rejected, or expired via purification.",
-  primaryKeyPropertyApiName: "clearanceId",
-  titlePropertyApiName: "clearanceId",
+  description: "A clearance request that must be approved or rejected by a separate reviewer before execution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    clearanceId: str(),
-    clearanceUri: str(),
-    clearanceRkey: str(),
-    subject: str(),
+    entityId: str(),
     category: str(),
-    detail: str(),
-    requester: str(),
-    clearanceStatus: str(),
-    reviewer: str(),
-    decisionNote: str(),
-    purificationRunId: str(),
-    localOnlyStorageKey: str(),
-    egressPermitted: bool(),
-    executionMode: str(),
-    validationDigest: str(),
-    governanceStatus: str(),
+    status: str(),
+    submittedBy: str(),
+    reviewedBy: str(),
+    rejectionReason: str(),
     submittedAt: ts(),
-    decidedAt: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
+    updatedAt: ts(),
   },
 });
 
-// 2/6: ComplianceAuditLog (cloud.itonami.apps.kiyome.auditLog)
-export const complianceAuditLog = defineObject({
+export const objComplianceAuditLog = defineObject({
   apiName: "ComplianceAuditLog",
   displayName: "Compliance Audit Log",
   pluralDisplayName: "Compliance Audit Logs",
-  description:
-    "Immutable append-only audit entry (cloud.itonami.apps.kiyome.auditLog) recording every clearance submission, decision, purification expiration, or manual note.",
-  primaryKeyPropertyApiName: "logId",
-  titlePropertyApiName: "logId",
+  description: "Immutable log entry recording every state change in the clearance lifecycle.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    logId: str(),
-    logUri: str(),
-    logRkey: str(),
-    clearanceId: str(),
+    entityId: str(),
     action: str(),
-    actor: str(),
+    actorId: str(),
+    targetClearanceId: str(),
+    occurredAt: ts(),
     detail: str(),
-    immutableEntry: bool(),
-    egressPermitted: bool(),
-    executionMode: str(),
-    validationDigest: str(),
-    governanceStatus: str(),
-    recordedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
+    updatedAt: ts(),
   },
 });
 
-// 3/6: PurificationRun (runPurification)
-export const purificationRun = defineObject({
+export const objKiyomeCharterGate = defineObject({
+  apiName: "KiyomeCharterGate",
+  displayName: "Kiyome Charter Gate",
+  pluralDisplayName: "Kiyome Charter Gates",
+  description: "A governance gate that validates whether an artifact conforms to the Kiyome charter before execution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    gateVerdict: str(),
+    checkedAt: ts(),
+    isBlocking: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPurificationRun = defineObject({
   apiName: "PurificationRun",
   displayName: "Purification Run",
   pluralDisplayName: "Purification Runs",
-  description:
-    "Kiyome purification pass (runPurification) expiring stale pending ComplianceClearance items older than olderThanDays and recording audit entries.",
-  primaryKeyPropertyApiName: "runId",
-  titlePropertyApiName: "runId",
+  description: "A batch execution that expires pending clearance requests older than a specified threshold.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    runId: str(),
-    olderThanDays: int(),
-    actor: str(),
+    entityId: str(),
+    thresholdDays: int(),
     expiredCount: int(),
-    expiredIdsJson: str(),
-    egressPermitted: bool(),
-    executionMode: str(),
-    validationDigest: str(),
-    governanceStatus: str(),
-    executedAt: ts(),
+    startedAt: ts(),
+    completedAt: ts(),
+    isComplete: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
+    updatedAt: ts(),
   },
 });
 
-// 4/6: ComplianceStatusSnapshot (getComplianceStatus)
-export const complianceStatusSnapshot = defineObject({
+export const objComplianceStatusSnapshot = defineObject({
   apiName: "ComplianceStatusSnapshot",
   displayName: "Compliance Status Snapshot",
   pluralDisplayName: "Compliance Status Snapshots",
-  description:
-    "Deterministic compliance status summary (getComplianceStatus) capturing per-state clearance counts, approval rate, oldest pending age, and src/domain/index.ts parity.",
-  primaryKeyPropertyApiName: "snapshotId",
-  titlePropertyApiName: "snapshotId",
+  description: "A point-in-time snapshot of overall compliance posture across all clearance records.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    snapshotId: str(),
-    lastPurificationRunId: str(),
+    entityId: str(),
     pendingCount: int(),
     approvedCount: int(),
     rejectedCount: int(),
     expiredCount: int(),
-    totalCount: int(),
-    approvalRate: dbl(),
-    oldestPendingDays: int(),
-    domainParityVerified: bool(),
-    executionPlane: str(),
-    egressPermitted: bool(),
-    executionMode: str(),
-    validationDigest: str(),
-    governanceStatus: str(),
-    evaluatedAt: ts(),
+    capturedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
+    updatedAt: ts(),
   },
 });
 
-// 5/6: KiyomeCharterGate (KY1-KY7)
-export const kiyomeCharterGate = defineObject({
-  apiName: "KiyomeCharterGate",
-  displayName: "Kiyome Charter Gate",
-  pluralDisplayName: "Kiyome Charter Gates",
-  description:
-    "Fail-closed Kiyome charter gate (KY1-KY7) enforcing clearance validation, separation of duties & immutable audit logs, purification bounds, deterministic domain parity, ADR-2608130100 Green-Cross, ADR-0093 Credential Cards, and control-plane hygiene.",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateCode",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    gateId: str(),
-    snapshotId: str(),
-    gateCode: str(),
-    gateTitle: str(),
-    adrReference: str(),
-    invariantSummary: str(),
-    verdict: str(),
-    failureReason: str(),
-    executionPlane: str(),
-    egressPermitted: bool(),
-    executionMode: str(),
-    validationDigest: str(),
-    governanceStatus: str(),
-    evaluatedAt: ts(),
-  },
-});
-
-// 6/6: KiyomeGateReceipt
-export const kiyomeGateReceipt = defineObject({
+export const objKiyomeGateReceipt = defineObject({
   apiName: "KiyomeGateReceipt",
   displayName: "Kiyome Gate Receipt",
   pluralDisplayName: "Kiyome Gate Receipts",
-  description:
-    "Verifiable admission and execution receipt for a Kiyome charter gate under VALIDATE_ONLY -> VALIDATE_AND_EXECUTE.",
-  primaryKeyPropertyApiName: "receiptId",
-  titlePropertyApiName: "gateCode",
+  description: "A receipt confirming that a charter gate evaluation was performed and recorded.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    receiptId: str(),
+    entityId: str(),
     gateId: str(),
-    gateCode: str(),
-    targetId: str(),
-    actor: str(),
-    executionPlane: str(),
-    verdict: str(),
-    dryRunDigest: str(),
-    egressPermitted: bool(),
-    executionMode: str(),
-    validationDigest: str(),
-    governanceStatus: str(),
-    recordedAt: ts(),
+    receiptDigest: str(),
+    issuedAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
 });
 
-// 5 LinkTypes (10 directed links)
-export const linkClearanceToAuditLogs = defineLink({
-  apiName: "clearanceToAuditLogs",
+export const linkClearanceAuditTrail = defineLink({
+  apiName: "clearanceAuditTrail",
   one: {
-    object: complianceClearance,
+    object: objComplianceClearance,
     metadata: {
-      apiName: "auditLogs",
-      displayName: "Compliance Audit Log",
-      pluralDisplayName: "Compliance Audit Logs",
+      apiName: "auditEntries",
+      displayName: "auditEntries",
+      pluralDisplayName: "auditEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: complianceAuditLog,
+    object: objComplianceAuditLog,
     metadata: {
-      apiName: "clearance",
-      displayName: "Compliance Clearance",
-      pluralDisplayName: "Compliance Clearances",
+      apiName: "clearanceRecord",
+      displayName: "clearanceRecord",
+      pluralDisplayName: "clearanceRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "clearanceId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPurificationRunToClearances = defineLink({
-  apiName: "purificationRunToClearances",
+export const linkCharterGateReceipt = defineLink({
+  apiName: "charterGateReceipt",
   one: {
-    object: purificationRun,
+    object: objKiyomeCharterGate,
     metadata: {
-      apiName: "expiredClearances",
-      displayName: "Expired Clearance",
-      pluralDisplayName: "Expired Clearances",
+      apiName: "receipts",
+      displayName: "receipts",
+      pluralDisplayName: "receipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: complianceClearance,
-    metadata: {
-      apiName: "purificationRun",
-      displayName: "Purification Run",
-      pluralDisplayName: "Purification Runs",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "purificationRunId",
-});
-
-export const linkPurificationRunToSnapshots = defineLink({
-  apiName: "purificationRunToSnapshots",
-  one: {
-    object: purificationRun,
-    metadata: {
-      apiName: "complianceSnapshots",
-      displayName: "Compliance Status Snapshot",
-      pluralDisplayName: "Compliance Status Snapshots",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: complianceStatusSnapshot,
-    metadata: {
-      apiName: "lastPurificationRun",
-      displayName: "Last Purification Run",
-      pluralDisplayName: "Last Purification Runs",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "lastPurificationRunId",
-});
-
-export const linkSnapshotToCharterGates = defineLink({
-  apiName: "snapshotToCharterGates",
-  one: {
-    object: complianceStatusSnapshot,
-    metadata: {
-      apiName: "charterGates",
-      displayName: "Charter Gate",
-      pluralDisplayName: "Charter Gates",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: kiyomeCharterGate,
-    metadata: {
-      apiName: "complianceSnapshot",
-      displayName: "Compliance Status Snapshot",
-      pluralDisplayName: "Compliance Status Snapshots",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "snapshotId",
-});
-
-export const linkCharterGateToGateReceipts = defineLink({
-  apiName: "charterGateToGateReceipts",
-  one: {
-    object: kiyomeCharterGate,
-    metadata: {
-      apiName: "gateReceipts",
-      displayName: "Gate Receipt",
-      pluralDisplayName: "Gate Receipts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: kiyomeGateReceipt,
+    object: objKiyomeGateReceipt,
     metadata: {
       apiName: "charterGate",
-      displayName: "Charter Gate",
-      pluralDisplayName: "Charter Gates",
+      displayName: "charterGate",
+      pluralDisplayName: "charterGate",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "gateId",
+  manyForeignKeyProperty: "entityId",
 });
 
-// 5 ActionTypes (all enforcing VALIDATE_ONLY -> VALIDATE_AND_EXECUTE with SHA-256 ticket binding)
-export const actionSubmitClearance = defineCreateObjectAction({
-  objectType: complianceClearance,
-  apiName: "submit-clearance",
-  displayName: "Submit Clearance",
+export const linkPurificationExpiredClearance = defineLink({
+  apiName: "purificationExpiredClearance",
+  one: {
+    object: objPurificationRun,
+    metadata: {
+      apiName: "expiredRecords",
+      displayName: "expiredRecords",
+      pluralDisplayName: "expiredRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComplianceClearance,
+    metadata: {
+      apiName: "purificationRun",
+      displayName: "purificationRun",
+      pluralDisplayName: "purificationRun",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkStatusSnapshotClearance = defineLink({
+  apiName: "statusSnapshotClearance",
+  one: {
+    object: objComplianceStatusSnapshot,
+    metadata: {
+      apiName: "trackedClearances",
+      displayName: "trackedClearances",
+      pluralDisplayName: "trackedClearances",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComplianceClearance,
+    metadata: {
+      apiName: "statusSnapshot",
+      displayName: "statusSnapshot",
+      pluralDisplayName: "statusSnapshot",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGateReceiptAuditEntry = defineLink({
+  apiName: "gateReceiptAuditEntry",
+  one: {
+    object: objKiyomeGateReceipt,
+    metadata: {
+      apiName: "auditEntries",
+      displayName: "auditEntries",
+      pluralDisplayName: "auditEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComplianceAuditLog,
+    metadata: {
+      apiName: "gateReceipt",
+      displayName: "gateReceipt",
+      pluralDisplayName: "gateReceipt",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kiyomeComplianceClearanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kiyomeComplianceClearanceGovernedRecords",
+      displayName: "kiyomeComplianceClearanceGovernedRecords",
+      pluralDisplayName: "kiyomeComplianceClearanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComplianceClearance,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kiyomeComplianceClearanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kiyomeComplianceClearanceDomainItems",
+      displayName: "kiyomeComplianceClearanceDomainItems",
+      pluralDisplayName: "kiyomeComplianceClearanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComplianceClearance,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionSubmitClearanceRequest = defineCreateObjectAction({
+  objectType: objComplianceClearance,
+  apiName: "submit-clearance-request",
+  displayName: "Submit Clearance Request",
+  description: "Creates a new compliance clearance request in pending status and records an audit log entry.",
   status: "active",
   parameterConfiguration: {
-    clearanceId: requiredStr(),
-    clearanceUri: requiredStr(),
-    clearanceRkey: requiredStr(),
-    subject: requiredStr(),
-    category: requiredChoice(CLEARANCE_CATEGORIES),
-    detail: requiredStr(),
-    requester: requiredStr(),
-    clearanceStatus: requiredChoice(CLEARANCE_STATUSES),
-    reviewer: requiredStr(),
-    decisionNote: requiredStr(),
-    purificationRunId: requiredStr(),
-    localOnlyStorageKey: requiredStr(),
-    egressPermitted: requiredBool(),
-    executionMode: requiredChoice(EXECUTION_MODES),
-    validationDigest: requiredStr(),
-    governanceStatus: requiredChoice(GOVERNANCE_STATUSES),
-    submittedAt: requiredTs(),
-    decidedAt: requiredStr(),
-    createdAt: requiredTs(),
+    entityId: reqStr(),
+    category: reqStr(),
+    status: reqStr(),
+    submittedBy: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
   },
 });
 
-export const actionRecordAuditLog = defineCreateObjectAction({
-  objectType: complianceAuditLog,
-  apiName: "record-audit-log",
-  displayName: "Record Audit Log",
+export const actionApproveClearance = defineCreateObjectAction({
+  objectType: objComplianceClearance,
+  apiName: "approve-clearance",
+  displayName: "Approve Clearance",
+  description: "Approves a pending clearance request. Only a reviewer different from the submitter may approve, and approval is recorded once.",
   status: "active",
   parameterConfiguration: {
-    logId: requiredStr(),
-    logUri: requiredStr(),
-    logRkey: requiredStr(),
-    clearanceId: requiredStr(),
-    action: requiredChoice(AUDIT_ACTIONS),
-    actor: requiredStr(),
-    detail: requiredStr(),
-    immutableEntry: requiredBool(),
-    egressPermitted: requiredBool(),
-    executionMode: requiredChoice(EXECUTION_MODES),
-    validationDigest: requiredStr(),
-    governanceStatus: requiredChoice(GOVERNANCE_STATUSES),
-    recordedAt: requiredTs(),
-    createdAt: requiredTs(),
+    entityId: reqStr(),
+    category: reqStr(),
+    status: reqStr(),
+    submittedBy: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRejectClearance = defineCreateObjectAction({
+  objectType: objComplianceClearance,
+  apiName: "reject-clearance",
+  displayName: "Reject Clearance",
+  description: "Rejects a pending clearance request with a mandatory reason. The rejection is logged in the audit trail.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    category: reqStr(),
+    status: reqStr(),
+    submittedBy: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
   },
 });
 
 export const actionRunPurification = defineCreateObjectAction({
-  objectType: purificationRun,
+  objectType: objPurificationRun,
   apiName: "run-purification",
   displayName: "Run Purification",
+  description: "Initiates a purification run that expires all pending clearance requests older than the specified threshold in days.",
   status: "active",
   parameterConfiguration: {
-    runId: requiredStr(),
-    olderThanDays: requiredInt(),
-    actor: requiredStr(),
-    expiredCount: requiredInt(),
-    expiredIdsJson: requiredStr(),
-    egressPermitted: requiredBool(),
-    executionMode: requiredChoice(EXECUTION_MODES),
-    validationDigest: requiredStr(),
-    governanceStatus: requiredChoice(GOVERNANCE_STATUSES),
-    executedAt: requiredTs(),
-    createdAt: requiredTs(),
+    entityId: reqStr(),
+    thresholdDays: reqInt(),
+    expiredCount: reqInt(),
+    startedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyCharterGate = defineCreateObjectAction({
+  objectType: objKiyomeCharterGate,
+  apiName: "verify-charter-gate",
+  displayName: "Verify Charter Gate",
+  description: "Evaluates a charter gate against the current artifact state and produces a verdict with a validation digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    gateVerdict: reqStr(),
+    checkedAt: reqTs(),
+    isBlocking: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
   },
 });
 
 export const actionRecordComplianceStatus = defineCreateObjectAction({
-  objectType: complianceStatusSnapshot,
+  objectType: objComplianceStatusSnapshot,
   apiName: "record-compliance-status",
   displayName: "Record Compliance Status",
+  description: "Captures a point-in-time snapshot of compliance counts and governance status across all clearance records.",
   status: "active",
   parameterConfiguration: {
-    snapshotId: requiredStr(),
-    lastPurificationRunId: requiredStr(),
-    pendingCount: requiredInt(),
-    approvedCount: requiredInt(),
-    rejectedCount: requiredInt(),
-    expiredCount: requiredInt(),
-    totalCount: requiredInt(),
-    approvalRate: requiredDbl(),
-    oldestPendingDays: requiredInt(),
-    domainParityVerified: requiredBool(),
-    executionPlane: requiredChoice(EXECUTION_PLANES),
-    egressPermitted: requiredBool(),
-    executionMode: requiredChoice(EXECUTION_MODES),
-    validationDigest: requiredStr(),
-    governanceStatus: requiredChoice(GOVERNANCE_STATUSES),
-    evaluatedAt: requiredTs(),
-    createdAt: requiredTs(),
-  },
-});
-
-export const actionVerifyKiyomeCharterGate = defineCreateObjectAction({
-  objectType: kiyomeCharterGate,
-  apiName: "verify-kiyome-charter-gate",
-  displayName: "Verify Kiyome Charter Gate",
-  status: "active",
-  parameterConfiguration: {
-    gateId: requiredStr(),
-    snapshotId: requiredStr(),
-    gateCode: requiredChoice(KIYOME_CHARTER_GATES),
-    gateTitle: requiredStr(),
-    adrReference: requiredStr(),
-    invariantSummary: requiredStr(),
-    verdict: requiredChoice(GATE_VERDICTS),
-    failureReason: requiredStr(),
-    executionPlane: requiredChoice(EXECUTION_PLANES),
-    egressPermitted: requiredBool(),
-    executionMode: requiredChoice(EXECUTION_MODES),
-    validationDigest: requiredStr(),
-    governanceStatus: requiredChoice(GOVERNANCE_STATUSES),
-    evaluatedAt: requiredTs(),
+    entityId: reqStr(),
+    pendingCount: reqInt(),
+    approvedCount: reqInt(),
+    rejectedCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
   },
 });

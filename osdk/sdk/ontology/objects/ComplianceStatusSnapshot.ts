@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PurificationRun } from './PurificationRun.js';
-import type { KiyomeCharterGate } from './KiyomeCharterGate.js';
+import type { ComplianceClearance } from './ComplianceClearance.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +17,27 @@ import type {
 
 export namespace ComplianceStatusSnapshot {
   export type PropertyKeys =
-    | 'approvalRate'
     | 'approvedCount'
+    | 'canonicalTargetId'
+    | 'capturedAt'
     | 'createdAt'
-    | 'domainParityVerified'
     | 'egressPermitted'
-    | 'evaluatedAt'
+    | 'entityId'
     | 'executionMode'
-    | 'executionPlane'
     | 'expiredCount'
     | 'governanceStatus'
-    | 'lastPurificationRunId'
-    | 'oldestPendingDays'
+    | 'ontologyVerificationState'
     | 'pendingCount'
     | 'rejectedCount'
-    | 'snapshotId'
-    | 'totalCount'
+    | 'repositoryAnchorId'
+    | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly charterGates: KiyomeCharterGate.ObjectSet;
-    readonly lastPurificationRun: $SingleLinkAccessor<PurificationRun>;
+    readonly trackedClearances: ComplianceClearance.ObjectSet;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'ApprovalRate'
-     */
-    readonly approvalRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +47,21 @@ export namespace ComplianceStatusSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DomainParityVerified'
+     *   display name: 'CapturedAt'
      */
-    readonly domainParityVerified: $PropType['boolean'] | undefined;
+    readonly capturedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +71,15 @@ export namespace ComplianceStatusSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluatedAt'
+     *   display name: 'EntityId'
      */
-    readonly evaluatedAt: $PropType['timestamp'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ExecutionPlane'
-     */
-    readonly executionPlane: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,15 +95,9 @@ export namespace ComplianceStatusSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'LastPurificationRunId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastPurificationRunId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'OldestPendingDays'
-     */
-    readonly oldestPendingDays: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -129,15 +113,15 @@ export namespace ComplianceStatusSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly snapshotId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalCount'
+     *   display name: 'UpdatedAt'
      */
-    readonly totalCount: $PropType['integer'] | undefined;
+    readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -165,16 +149,16 @@ export interface ComplianceStatusSnapshot extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ComplianceStatusSnapshot';
-  primaryKeyApiName: 'snapshotId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ComplianceStatusSnapshot.ObjectSet;
     props: ComplianceStatusSnapshot.Props;
     linksType: ComplianceStatusSnapshot.Links;
     strictProps: ComplianceStatusSnapshot.StrictProps;
-    requiredProps: 'snapshotId';
+    requiredProps: 'entityId';
     apiName: 'ComplianceStatusSnapshot';
-    description: 'Deterministic compliance status summary (getComplianceStatus) capturing per-state clearance counts, approval rate, oldest pending age, and src/domain/index.ts parity.';
+    description: 'A point-in-time snapshot of overall compliance posture across all clearance records.';
     displayName: 'Compliance Status Snapshot';
     icon: {
       type: 'blueprint';
@@ -183,25 +167,18 @@ export interface ComplianceStatusSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      KiyomeGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      KiyomeGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      charterGates: $ObjectMetadata.Link<KiyomeCharterGate, true>;
-      lastPurificationRun: $ObjectMetadata.Link<PurificationRun, false>;
+      trackedClearances: $ObjectMetadata.Link<ComplianceClearance, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'snapshotId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'ApprovalRate'
-       */
-      approvalRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,15 +188,21 @@ export interface ComplianceStatusSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DomainParityVerified'
+       *   display name: 'CapturedAt'
        */
-      domainParityVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,21 +212,15 @@ export interface ComplianceStatusSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluatedAt'
+       *   display name: 'EntityId'
        */
-      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ExecutionPlane'
-       */
-      executionPlane: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,15 +236,9 @@ export interface ComplianceStatusSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastPurificationRunId'
+       *   display name: 'OntologyVerificationState'
        */
-      lastPurificationRunId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'OldestPendingDays'
-       */
-      oldestPendingDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -283,15 +254,15 @@ export interface ComplianceStatusSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotId'
+       *   display name: 'RepositoryAnchorId'
        */
-      snapshotId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalCount'
+       *   display name: 'UpdatedAt'
        */
-      totalCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -301,7 +272,7 @@ export interface ComplianceStatusSnapshot extends $ObjectTypeDefinition {
     };
     rid: 'ri.ComplianceStatusSnapshot';
     status: 'ACTIVE';
-    titleProperty: 'snapshotId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -311,7 +282,7 @@ export const ComplianceStatusSnapshot = {
   type: 'object',
   apiName: 'ComplianceStatusSnapshot',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'snapshotId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ComplianceStatusSnapshot',

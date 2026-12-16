@@ -1,21 +1,24 @@
 export {
-  recordAuditLog,
+  approveClearance,
   recordComplianceStatus,
+  rejectClearance,
   runPurification,
-  submitClearance,
-  verifyKiyomeCharterGate,
+  submitClearanceRequest,
+  verifyCharterGate,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
-export { KiyomeGovernedArtifact } from './ontology/interfaces.js';
+export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   ComplianceAuditLog,
   ComplianceClearance,
   ComplianceStatusSnapshot,
+  RepositoryAnchor,
   KiyomeCharterGate,
   KiyomeGateReceipt,
+  SekaiShushuDomain,
   PurificationRun,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ComplianceClearance } from './ComplianceClearance.js';
+import type { KiyomeGateReceipt } from './KiyomeGateReceipt.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,22 +19,24 @@ import type {
 export namespace ComplianceAuditLog {
   export type PropertyKeys =
     | 'action'
-    | 'actor'
-    | 'clearanceId'
+    | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'detail'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'immutableEntry'
-    | 'logId'
-    | 'logRkey'
-    | 'logUri'
-    | 'recordedAt'
+    | 'occurredAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetClearanceId'
+    | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly clearance: $SingleLinkAccessor<ComplianceClearance>;
+    readonly clearanceRecord: $SingleLinkAccessor<ComplianceClearance>;
+    readonly gateReceipt: $SingleLinkAccessor<KiyomeGateReceipt>;
   }
 
   export interface Props {
@@ -46,15 +49,15 @@ export namespace ComplianceAuditLog {
     /**
      *   property status: active
      *
-     *   display name: 'Actor'
+     *   display name: 'ActorId'
      */
-    readonly actor: $PropType['string'] | undefined;
+    readonly actorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClearanceId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly clearanceId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,6 +79,12 @@ export namespace ComplianceAuditLog {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -88,33 +97,33 @@ export namespace ComplianceAuditLog {
     /**
      *   property status: active
      *
-     *   display name: 'ImmutableEntry'
+     *   display name: 'OccurredAt'
      */
-    readonly immutableEntry: $PropType['boolean'] | undefined;
+    readonly occurredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LogId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly logId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LogRkey'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly logRkey: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LogUri'
+     *   display name: 'TargetClearanceId'
      */
-    readonly logUri: $PropType['string'] | undefined;
+    readonly targetClearanceId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'UpdatedAt'
      */
-    readonly recordedAt: $PropType['timestamp'] | undefined;
+    readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -142,16 +151,16 @@ export interface ComplianceAuditLog extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ComplianceAuditLog';
-  primaryKeyApiName: 'logId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ComplianceAuditLog.ObjectSet;
     props: ComplianceAuditLog.Props;
     linksType: ComplianceAuditLog.Links;
     strictProps: ComplianceAuditLog.StrictProps;
-    requiredProps: 'logId';
+    requiredProps: 'entityId';
     apiName: 'ComplianceAuditLog';
-    description: 'Immutable append-only audit entry (cloud.itonami.apps.kiyome.auditLog) recording every clearance submission, decision, purification expiration, or manual note.';
+    description: 'Immutable log entry recording every state change in the clearance lifecycle.';
     displayName: 'Compliance Audit Log';
     icon: {
       type: 'blueprint';
@@ -160,16 +169,17 @@ export interface ComplianceAuditLog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      KiyomeGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      KiyomeGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      clearance: $ObjectMetadata.Link<ComplianceClearance, false>;
+      clearanceRecord: $ObjectMetadata.Link<ComplianceClearance, false>;
+      gateReceipt: $ObjectMetadata.Link<KiyomeGateReceipt, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'logId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -181,15 +191,15 @@ export interface ComplianceAuditLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Actor'
+       *   display name: 'ActorId'
        */
-      actor: $PropertyDef<'string', 'nullable', 'single'>;
+      actorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClearanceId'
+       *   display name: 'CanonicalTargetId'
        */
-      clearanceId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,6 +221,12 @@ export interface ComplianceAuditLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -223,33 +239,33 @@ export interface ComplianceAuditLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ImmutableEntry'
+       *   display name: 'OccurredAt'
        */
-      immutableEntry: $PropertyDef<'boolean', 'nullable', 'single'>;
+      occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LogId'
+       *   display name: 'OntologyVerificationState'
        */
-      logId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LogRkey'
+       *   display name: 'RepositoryAnchorId'
        */
-      logRkey: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LogUri'
+       *   display name: 'TargetClearanceId'
        */
-      logUri: $PropertyDef<'string', 'nullable', 'single'>;
+      targetClearanceId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'UpdatedAt'
        */
-      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,7 +275,7 @@ export interface ComplianceAuditLog extends $ObjectTypeDefinition {
     };
     rid: 'ri.ComplianceAuditLog';
     status: 'ACTIVE';
-    titleProperty: 'logId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -269,7 +285,7 @@ export const ComplianceAuditLog = {
   type: 'object',
   apiName: 'ComplianceAuditLog',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'logId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ComplianceAuditLog',
