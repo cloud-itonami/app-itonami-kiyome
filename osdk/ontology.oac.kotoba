@@ -1,0 +1,142 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kiyome
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kiyomecomplianceclearance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "cloud-itonami/app-itonami-kiyome")
+  (:iri-base "https://itonami.cloud/ns/kiyome-compliance-clearance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :kiyome-compliance-clearance/ComplianceClearance
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyome-compliance-clearance/entityId)
+    (:required [:kiyome-compliance-clearance/entityId :kiyome-compliance-clearance/category :kiyome-compliance-clearance/status :kiyome-compliance-clearance/submittedBy :kiyome-compliance-clearance/reviewedBy :kiyome-compliance-clearance/rejectionReason :kiyome-compliance-clearance/submittedAt])
+    (:invariant "A ComplianceClearance must transition only through valid states (pending → approved | rejected | expired) and each transition must produce e")
+    (:meaning "governed-state-machine"))
+
+  (class :kiyome-compliance-clearance/ComplianceAuditLog
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyome-compliance-clearance/entityId)
+    (:required [:kiyome-compliance-clearance/entityId :kiyome-compliance-clearance/action :kiyome-compliance-clearance/actorId :kiyome-compliance-clearance/targetClearanceId :kiyome-compliance-clearance/occurredAt :kiyome-compliance-clearance/detail])
+    (:invariant "ComplianceAuditLog entries are append-only; once written they must never be modified or deleted, ensuring full traceability of all governanc")
+    (:meaning "append-only-ledger"))
+
+  (class :kiyome-compliance-clearance/KiyomeCharterGate
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyome-compliance-clearance/entityId)
+    (:required [:kiyome-compliance-clearance/entityId :kiyome-compliance-clearance/gateVerdict :kiyome-compliance-clearance/checkedAt :kiyome-compliance-clearance/isBlocking])
+    (:invariant "The reviewedBy field on a ComplianceClearance must differ from the submittedBy field, preventing self-approval of clearance requests.")
+    (:meaning "access-control-constraint"))
+
+  (class :kiyome-compliance-clearance/PurificationRun
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyome-compliance-clearance/entityId)
+    (:required [:kiyome-compliance-clearance/entityId :kiyome-compliance-clearance/thresholdDays :kiyome-compliance-clearance/expiredCount :kiyome-compliance-clearance/startedAt :kiyome-compliance-clearance/completedAt :kiyome-compliance-clearance/isComplete])
+    (:invariant "A ComplianceClearance in pending status must be expired by a PurificationRun if it exceeds the thresholdDays without review, preventing stal")
+    (:meaning "time-bounded-cleanup"))
+
+  (class :kiyome-compliance-clearance/ComplianceStatusSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyome-compliance-clearance/entityId)
+    (:required [:kiyome-compliance-clearance/entityId :kiyome-compliance-clearance/pendingCount :kiyome-compliance-clearance/approvedCount :kiyome-compliance-clearance/rejectedCount :kiyome-compliance-clearance/expiredCount :kiyome-compliance-clearance/capturedAt])
+    (:invariant "A KiyomeGateReceipt must reference exactly one KiyomeCharterGate, and its receiptDigest must be derivable from the gate's validationDigest t")
+    (:meaning "verification-chain"))
+
+  (class :kiyome-compliance-clearance/KiyomeGateReceipt
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyome-compliance-clearance/entityId)
+    (:required [:kiyome-compliance-clearance/entityId :kiyome-compliance-clearance/gateId :kiyome-compliance-clearance/receiptDigest :kiyome-compliance-clearance/issuedAt :kiyome-compliance-clearance/isVerified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A receipt confirming that a charter gate evaluation was performed and recorded."))
+
+  (relation :kiyome-compliance-clearance/clearanceAuditTrail
+    (:from :kiyome-compliance-clearance/ComplianceClearance)
+    (:to :kiyome-compliance-clearance/ComplianceAuditLog)
+    (:foreign-key :kiyome-compliance-clearance/entityId))
+
+  (relation :kiyome-compliance-clearance/charterGateReceipt
+    (:from :kiyome-compliance-clearance/KiyomeCharterGate)
+    (:to :kiyome-compliance-clearance/KiyomeGateReceipt)
+    (:foreign-key :kiyome-compliance-clearance/entityId))
+
+  (relation :kiyome-compliance-clearance/purificationExpiredClearance
+    (:from :kiyome-compliance-clearance/PurificationRun)
+    (:to :kiyome-compliance-clearance/ComplianceClearance)
+    (:foreign-key :kiyome-compliance-clearance/entityId))
+
+  (relation :kiyome-compliance-clearance/statusSnapshotClearance
+    (:from :kiyome-compliance-clearance/ComplianceStatusSnapshot)
+    (:to :kiyome-compliance-clearance/ComplianceClearance)
+    (:foreign-key :kiyome-compliance-clearance/entityId))
+
+  (relation :kiyome-compliance-clearance/gateReceiptAuditEntry
+    (:from :kiyome-compliance-clearance/KiyomeGateReceipt)
+    (:to :kiyome-compliance-clearance/ComplianceAuditLog)
+    (:foreign-key :kiyome-compliance-clearance/entityId))
+
+  (cross-relation :kiyome-compliance-clearance/kiyomeComplianceClearanceToRepositoryAnchor
+    (:from :kiyome-compliance-clearance/ComplianceClearance)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kiyome-compliance-clearance/repositoryAnchorId))
+
+  (cross-relation :kiyome-compliance-clearance/kiyomeComplianceClearanceToCanonicalParent
+    (:from :kiyome-compliance-clearance/ComplianceClearance)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kiyome-compliance-clearance/canonicalTargetId))
+
+  (action :kiyome-compliance-clearance/submit-clearance-request
+    (:target :kiyome-compliance-clearance/ComplianceClearance)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new compliance clearance request in pending status and records an audit log entry."))
+
+  (action :kiyome-compliance-clearance/approve-clearance
+    (:target :kiyome-compliance-clearance/ComplianceClearance)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a pending clearance request. Only a reviewer different from the submitter may approve, and approval is recorded once."))
+
+  (action :kiyome-compliance-clearance/reject-clearance
+    (:target :kiyome-compliance-clearance/ComplianceClearance)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Rejects a pending clearance request with a mandatory reason. The rejection is logged in the audit trail."))
+
+  (action :kiyome-compliance-clearance/run-purification
+    (:target :kiyome-compliance-clearance/PurificationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a purification run that expires all pending clearance requests older than the specified threshold in days."))
+
+  (action :kiyome-compliance-clearance/verify-charter-gate
+    (:target :kiyome-compliance-clearance/KiyomeCharterGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates a charter gate against the current artifact state and produces a verdict with a validation digest."))
+
+  (action :kiyome-compliance-clearance/record-compliance-status
+    (:target :kiyome-compliance-clearance/ComplianceStatusSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Captures a point-in-time snapshot of compliance counts and governance status across all clearance records."))
+
+)

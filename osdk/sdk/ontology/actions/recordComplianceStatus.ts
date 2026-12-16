@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordComplianceStatus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    approvalRate: {
-      displayName: 'ApprovalRate';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     approvedCount: {
       displayName: 'ApprovedCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capturedAt: {
+      displayName: 'CapturedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,23 +35,17 @@ export namespace recordComplianceStatus {
       nullable: false;
       type: 'timestamp';
     };
-    domainParityVerified: {
-      displayName: 'DomainParityVerified';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    evaluatedAt: {
-      displayName: 'EvaluatedAt';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,16 +53,10 @@ export namespace recordComplianceStatus {
       nullable: false;
       type: 'string';
     };
-    executionPlane: {
-      displayName: 'ExecutionPlane';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     expiredCount: {
       displayName: 'ExpiredCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
     governanceStatus: {
@@ -71,17 +65,11 @@ export namespace recordComplianceStatus {
       nullable: false;
       type: 'string';
     };
-    lastPurificationRunId: {
-      displayName: 'LastPurificationRunId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
-    };
-    oldestPendingDays: {
-      displayName: 'OldestPendingDays';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     pendingCount: {
       displayName: 'PendingCount';
@@ -95,17 +83,17 @@ export namespace recordComplianceStatus {
       nullable: false;
       type: 'integer';
     };
-    snapshotId: {
-      displayName: 'SnapshotId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    totalCount: {
-      displayName: 'TotalCount';
+    updatedAt: {
+      displayName: 'UpdatedAt';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'timestamp';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -115,44 +103,46 @@ export namespace recordComplianceStatus {
     };
   };
 
+  /**
+   * Captures a point-in-time snapshot of compliance counts and governance status across all clearance records.
+   */
   export interface Params {
-    readonly approvalRate: ActionParam.PrimitiveType<'double'>;
-
     readonly approvedCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly domainParityVerified: ActionParam.PrimitiveType<'boolean'>;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evaluatedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly executionPlane: ActionParam.PrimitiveType<'string'>;
-
-    readonly expiredCount: ActionParam.PrimitiveType<'integer'>;
+    readonly expiredCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastPurificationRunId: ActionParam.PrimitiveType<'string'>;
-
-    readonly oldestPendingDays: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly pendingCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly rejectedCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly snapshotId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalCount: ActionParam.PrimitiveType<'integer'>;
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
+    /**
+     * Captures a point-in-time snapshot of compliance counts and governance status across all clearance records.
+     */
     applyAction<OP extends ApplyActionOptions>(
       args: recordComplianceStatus.Params,
       options?: OP,
@@ -166,29 +156,32 @@ export namespace recordComplianceStatus {
 }
 
 /**
+ * Captures a point-in-time snapshot of compliance counts and governance status across all clearance records.
  *
- * @param {ActionParam.PrimitiveType<"double">} approvalRate
+ * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
+ * can change the behavior of the applied action. If prefills are configured, null prevents them
+ * from being applied. If a parameter modifies an object's property, null will clear the data from
+ * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} approvedCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"boolean">} domainParityVerified
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} evaluatedAt
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} executionPlane
- * @param {ActionParam.PrimitiveType<"integer">} expiredCount
+ * @param {ActionParam.PrimitiveType<"integer">} [expiredCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} lastPurificationRunId
- * @param {ActionParam.PrimitiveType<"integer">} oldestPendingDays
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} pendingCount
  * @param {ActionParam.PrimitiveType<"integer">} rejectedCount
- * @param {ActionParam.PrimitiveType<"string">} snapshotId
- * @param {ActionParam.PrimitiveType<"integer">} totalCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordComplianceStatus extends ActionDefinition<recordComplianceStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordComplianceStatus';
-    description: '';
+    description: 'Captures a point-in-time snapshot of compliance counts and governance status across all clearance records.';
     displayName: 'Record Compliance Status';
     modifiedEntities: {
       ComplianceStatusSnapshot: {

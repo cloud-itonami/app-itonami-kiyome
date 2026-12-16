@@ -1,1 +1,1 @@
-export { KiyomeGovernedArtifact } from './interfaces/KiyomeGovernedArtifact.js';
+export { DomainGovernedArtifact } from './interfaces/DomainGovernedArtifact.js';

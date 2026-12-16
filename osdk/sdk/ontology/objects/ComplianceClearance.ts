@@ -3,6 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ComplianceAuditLog } from './ComplianceAuditLog.js';
 import type { PurificationRun } from './PurificationRun.js';
+import type { ComplianceStatusSnapshot } from './ComplianceStatusSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +21,38 @@ import type {
 
 export namespace ComplianceClearance {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'category'
-    | 'clearanceId'
-    | 'clearanceRkey'
-    | 'clearanceStatus'
-    | 'clearanceUri'
     | 'createdAt'
-    | 'decidedAt'
-    | 'decisionNote'
-    | 'detail'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'localOnlyStorageKey'
-    | 'purificationRunId'
-    | 'requester'
-    | 'reviewer'
-    | 'subject'
+    | 'ontologyVerificationState'
+    | 'rejectionReason'
+    | 'repositoryAnchorId'
+    | 'reviewedBy'
+    | 'status'
     | 'submittedAt'
+    | 'submittedBy'
+    | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditLogs: ComplianceAuditLog.ObjectSet;
+    readonly auditEntries: ComplianceAuditLog.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly purificationRun: $SingleLinkAccessor<PurificationRun>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly statusSnapshot: $SingleLinkAccessor<ComplianceStatusSnapshot>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,57 +62,21 @@ export namespace ComplianceClearance {
     /**
      *   property status: active
      *
-     *   display name: 'ClearanceId'
-     */
-    readonly clearanceId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'ClearanceRkey'
-     */
-    readonly clearanceRkey: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ClearanceStatus'
-     */
-    readonly clearanceStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ClearanceUri'
-     */
-    readonly clearanceUri: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DecidedAt'
-     */
-    readonly decidedAt: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecisionNote'
-     */
-    readonly decisionNote: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Detail'
-     */
-    readonly detail: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -119,39 +92,51 @@ export namespace ComplianceClearance {
     /**
      *   property status: active
      *
-     *   display name: 'LocalOnlyStorageKey'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly localOnlyStorageKey: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PurificationRunId'
+     *   display name: 'RejectionReason'
      */
-    readonly purificationRunId: $PropType['string'] | undefined;
+    readonly rejectionReason: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Requester'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requester: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Reviewer'
+     *   display name: 'ReviewedBy'
      */
-    readonly reviewer: $PropType['string'] | undefined;
+    readonly reviewedBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Subject'
+     *   display name: 'Status'
      */
-    readonly subject: $PropType['string'] | undefined;
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SubmittedAt'
      */
     readonly submittedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmittedBy'
+     */
+    readonly submittedBy: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -179,16 +164,16 @@ export interface ComplianceClearance extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ComplianceClearance';
-  primaryKeyApiName: 'clearanceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ComplianceClearance.ObjectSet;
     props: ComplianceClearance.Props;
     linksType: ComplianceClearance.Links;
     strictProps: ComplianceClearance.StrictProps;
-    requiredProps: 'clearanceId';
+    requiredProps: 'entityId';
     apiName: 'ComplianceClearance';
-    description: 'Compliance clearance request (cloud.itonami.apps.kiyome.clearance) transitioning from pending to approved, rejected, or expired via purification.';
+    description: 'A clearance request that must be approved or rejected by a separate reviewer before execution.';
     displayName: 'Compliance Clearance';
     icon: {
       type: 'blueprint';
@@ -197,19 +182,28 @@ export interface ComplianceClearance extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      KiyomeGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      KiyomeGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditLogs: $ObjectMetadata.Link<ComplianceAuditLog, true>;
+      auditEntries: $ObjectMetadata.Link<ComplianceAuditLog, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       purificationRun: $ObjectMetadata.Link<PurificationRun, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      statusSnapshot: $ObjectMetadata.Link<ComplianceStatusSnapshot, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'clearanceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,57 +213,21 @@ export interface ComplianceClearance extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClearanceId'
-       */
-      clearanceId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ClearanceRkey'
-       */
-      clearanceRkey: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ClearanceStatus'
-       */
-      clearanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ClearanceUri'
-       */
-      clearanceUri: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DecidedAt'
-       */
-      decidedAt: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecisionNote'
-       */
-      decisionNote: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Detail'
-       */
-      detail: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -285,33 +243,33 @@ export interface ComplianceClearance extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LocalOnlyStorageKey'
+       *   display name: 'OntologyVerificationState'
        */
-      localOnlyStorageKey: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PurificationRunId'
+       *   display name: 'RejectionReason'
        */
-      purificationRunId: $PropertyDef<'string', 'nullable', 'single'>;
+      rejectionReason: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Requester'
+       *   display name: 'RepositoryAnchorId'
        */
-      requester: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Reviewer'
+       *   display name: 'ReviewedBy'
        */
-      reviewer: $PropertyDef<'string', 'nullable', 'single'>;
+      reviewedBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Subject'
+       *   display name: 'Status'
        */
-      subject: $PropertyDef<'string', 'nullable', 'single'>;
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -321,13 +279,25 @@ export interface ComplianceClearance extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'SubmittedBy'
+       */
+      submittedBy: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ComplianceClearance';
     status: 'ACTIVE';
-    titleProperty: 'clearanceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -337,7 +307,7 @@ export const ComplianceClearance = {
   type: 'object',
   apiName: 'ComplianceClearance',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'clearanceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ComplianceClearance',
