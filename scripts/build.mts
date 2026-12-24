@@ -76,15 +76,11 @@ for (const name of (await readdir(domainDir)).sort()) {
 }
 
 // The shared client-runtime descriptor: local state only, no external operation.
-const descriptor = {
-  schema: "kotoba.app.client-runtime.v1",
-  target: "browser",
-  profile: "trusted-page-v1",
-  entry: "index.html",
-  "local-state": { adapter: "localstorage", schema: app.storageKey, version: 1 },
-  workers: [],
-  operations: [],
-};
+// The descriptor is a file of this repository: the Store and the rule check read what ships (AWAI-4687).
+const descriptor = JSON.parse(await readFile(new URL("../app-descriptor.json", import.meta.url), "utf8")) as { "local-state": { schema: string }; operations: unknown[] };
+if (descriptor["local-state"].schema !== app.storageKey || descriptor.operations.length !== 0) {
+  throw new Error("app-descriptor.json does not match this app: it stores locally and sends nothing");
+}
 await writeFile(join(out, "descriptor.json"), `${JSON.stringify(descriptor, null, 2)}\n`);
 
 const names = [

@@ -1,0 +1,7 @@
+Third-party files in this repository
+
+- vendor/kotoba-client-consent.css
+- vendor/kotoba-client-runtime.js
+  From https://github.com/kotoba-lang/kotoba/tree/91ed14c090c90ceff833a868f1685c8840503f76/lib/kotoba.wasmWebcomponent/src
+  Licence: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Not modified.
+  The build refuses the files if they differ from vendor/PINS.json.
